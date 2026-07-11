@@ -1,0 +1,6 @@
+cloudinary
+fastembed
+pypdf
+psycopg2-binary
+qdrant-client
+pika
