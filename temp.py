@@ -6,8 +6,8 @@ from libs.rabbit_mq_instance import RabbitMQInstance
 from config import load_env
 
 QUEUE_NAME = "job_queue"
-DEFAULT_FILE_URL = "https://api.cloudinary.com/v1_1/ddq6nkmcr/raw/download?api_key=931452632333212&attachment=true&public_id=long-doc_vpyjym.txt&signature=7f960a1096b34d86bc91838cda8174e092829ae2&source=ml&target_filename=long-doc_vpyjym_txt&timestamp=1783780316&type=upload"
-DEFAULT_FILE_NAME = "long-doc_vpyjym.txt"
+DEFAULT_FILE_URL = "https://api.cloudinary.com/v1_1/ddq6nkmcr/image/download?api_key=474281687739581&attachment=true&audit_context=eyJhY3Rvcl90eXBlIjoidXNlciIsImFjdG9yX2lkIjoiOGU1Y2EyMWJmOWUwYzI0Nzc5YzczZjZhOTc3YmVjZDEiLCJ1c2VyX2V4dGVybmFsX2lkIjoiNjY0Zjk4OTU4ZTJlYWUzYTQwODExZGY0NzNhZjhkIiwidXNlcl9jdXN0b21faWQiOiJhY2hpa2V0a3VtYStnaXRodWJAZ21haWwuY29tIiwiY29tcG9uZW50IjoiY29uc29sZSJ9&public_id=attention-is-all-you-need_n09tgq&signature=496b4878bc08b3a10695ae0e76a420477434fb89&source=ml&target_filename=attention-is-all-you-need_n09tgq&timestamp=1784978927&type=upload"
+DEFAULT_FILE_NAME = "attention-is-all-you-need_n09tgq.pdf"
 
 
 def _build_job_payload() -> dict:

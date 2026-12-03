@@ -70,6 +70,7 @@ class QdrantInitializer:
 
     def upsert_embeddings(self, embeddings: list[EmbeddingEntity]) -> None:
         if not embeddings:
+            logger.info("No embeddings to upsert")
             return
 
         self.client.upsert(
