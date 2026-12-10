@@ -10,13 +10,36 @@ logger = logging.getLogger(__name__)
 
 
 class DatabaseInitializer:
-    def __init__(self, connection_string: str):
+    def __init__(
+        self,
+        connection_string: str | None = None,
+        *,
+        host: str | None = None,
+        port: str | int | None = None,
+        user: str | None = None,
+        password: str | None = None,
+        dbname: str | None = None,
+    ):
         self._connection = None
         self.connection_string = connection_string
+        self.connection_kwargs = (
+            {
+                "host": host,
+                "port": port,
+                "user": user,
+                "password": password,
+                "dbname": dbname,
+            }
+            if connection_string is None
+            else None
+        )
 
     def connect(self):
         logger.info("Connecting to database")
-        self._connection = psycopg2.connect(self.connection_string)
+        if self.connection_string is not None:
+            self._connection = psycopg2.connect(self.connection_string)
+        else:
+            self._connection = psycopg2.connect(**self.connection_kwargs)
         logger.info("Connected to database")
 
     def disconnect(self):
@@ -33,8 +56,13 @@ class DatabaseInitializer:
         POSTGRES_DB = os.getenv("POSTGRES_DB")
         if not POSTGRES_HOST or not POSTGRES_PORT or not POSTGRES_USER or not POSTGRES_PASSWORD or not POSTGRES_DB:
             raise ValueError("Environment variables not set")
-        connection_string = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
-        return cls(connection_string)
+        return cls(
+            host=POSTGRES_HOST,
+            port=POSTGRES_PORT,
+            user=POSTGRES_USER,
+            password=POSTGRES_PASSWORD,
+            dbname=POSTGRES_DB,
+        )
 
     @property
     def connection(self):

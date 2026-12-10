@@ -12,7 +12,7 @@ from zipfile import ZipFile
 
 from domain.entity.embedding_entity import EmbeddingEntity
 from domain.entity.job_entity import JobEntity
-from domain.repo.emb_repo import EmbeddingRepostory
+from domain.repo.emb_repo import EmbeddingRepository
 from domain.service.embedding_service import EmbeddingService
 
 logger = logging.getLogger(__name__)
@@ -131,6 +131,8 @@ def _chunk_texts(text: str, chunk_size: int = 1000, overlap: int = 200) -> list[
                 )
             )
             chunk_index += 1
+        if end == len(normalized_text):
+            break
         start += step
 
     return chunks
@@ -186,7 +188,7 @@ class EmbeddingUsecase(ABC):
 class _FileEmbeddingSyncUsecase(EmbeddingUsecase):
     def __init__(
         self,
-        embedding_repo: EmbeddingRepostory,
+        embedding_repo: EmbeddingRepository,
         embedding_service: EmbeddingService,
     ):
         self.embedding_repo = embedding_repo
@@ -268,7 +270,7 @@ class UpdateEmbeddingUsecase(_FileEmbeddingSyncUsecase):...
 
 
 class DeleteEmbeddingUsecase(EmbeddingUsecase):
-    def __init__(self, embedding_repo: EmbeddingRepostory):
+    def __init__(self, embedding_repo: EmbeddingRepository):
         self.embedding_repo = embedding_repo
 
     def handle(self, job: JobEntity):

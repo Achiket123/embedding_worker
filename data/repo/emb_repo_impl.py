@@ -1,9 +1,9 @@
 from data.datasource.embedding_datasource import EmbeddingDatasource
 from domain.entity.embedding_entity import EmbeddingEntity
-from domain.repo.emb_repo import EmbeddingRepostory
+from domain.repo.emb_repo import EmbeddingRepository
 
 
-class EmbeddingRepositoryImpl(EmbeddingRepostory):
+class EmbeddingRepositoryImpl(EmbeddingRepository):
     def __init__(self, embedding_datasource: EmbeddingDatasource):
         self.embedding_datasource = embedding_datasource
 

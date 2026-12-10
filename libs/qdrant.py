@@ -43,6 +43,8 @@ class QdrantInitializer:
     @classmethod
     def from_env(cls):
         QDRANT_HOST = os.getenv("QDRANT_HOST")
+        if not QDRANT_HOST or not QDRANT_HOST.strip():
+            raise ValueError("QDRANT_HOST environment variable is not set")
         QDRANT_PORT = os.getenv("QDRANT_PORT", "6333")
         QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
         QDRANT_HTTPS = os.getenv("QDRANT_HTTPS", "false")

@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from domain.entity.embedding_entity import EmbeddingEntity
 
 
-class EmbeddingRepostory(ABC):
+class EmbeddingRepository(ABC):
     @abstractmethod
     def list_embeddings_by_file(self, file_id: int | None, file_path: str) -> list[EmbeddingEntity]: ...
 

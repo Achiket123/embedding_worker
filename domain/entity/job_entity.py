@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 
 @dataclass(slots=True)
@@ -15,4 +15,5 @@ class JobEntity:
 
     @classmethod
     def from_map(cls, data: dict) -> "JobEntity":
-        return cls(**data)
+        known_fields = {f.name for f in fields(cls) if f.init}
+        return cls(**{k: v for k, v in data.items() if k in known_fields})
