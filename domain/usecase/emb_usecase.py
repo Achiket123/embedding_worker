@@ -16,6 +16,7 @@ from domain.repo.emb_repo import EmbeddingRepository
 from domain.service.embedding_service import EmbeddingService
 
 logger = logging.getLogger(__name__)
+_DOWNLOAD_TIMEOUT_SECONDS = 30
 
 
 @dataclass(slots=True)
@@ -37,7 +38,7 @@ def _read_file_bytes(file_path: str) -> bytes:
 
     if is_remote_file:
         logger.info("Downloading remote file for embedding file_path=%s", file_path)
-        with urlopen(file_path) as response:
+        with urlopen(file_path, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response:
             raw_content = response.read()
         logger.info("Downloaded %s bytes from remote file_path=%s", len(raw_content), file_path)
         return raw_content
@@ -86,10 +87,9 @@ def _extract_docx_text(raw_content: bytes) -> str:
     try:
         with ZipFile(BytesIO(raw_content)) as archive:
             document_xml = archive.read("word/document.xml")
-    except (BadZipFile, KeyError) as exc:
+        root = ElementTree.fromstring(document_xml)
+    except (BadZipFile, KeyError, ElementTree.ParseError) as exc:
         raise ValueError("Invalid DOCX file content") from exc
-
-    root = ElementTree.fromstring(document_xml)
     namespaces = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 
     paragraphs: list[str] = []
@@ -285,4 +285,3 @@ class DeleteEmbeddingUsecase(EmbeddingUsecase):
             job.file_path,
         )
         self.embedding_repo.delete_embeddings_by_file(file_id=job.file_id, file_path=job.file_path)
-        

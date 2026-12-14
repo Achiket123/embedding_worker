@@ -3,8 +3,6 @@ from abc import ABC, abstractmethod
 from domain.entity.embedding_entity import EmbeddingEntity
 from libs.database import DatabaseInitializer
 from libs.qdrant import QdrantInitializer
-import logging
-logger = logging.getLogger(__name__)
 
 class EmbeddingDatasource(ABC):
     def __init__(self, vector_db: QdrantInitializer, database: DatabaseInitializer):

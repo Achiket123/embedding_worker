@@ -43,8 +43,9 @@ class RabbitMQInstance:
         logger.error("Exceeded maximum number of RabbitMQ connection retries")
 
     def close(self):
-        if self.connection is not None:
+        if self.is_connected():
             self.connection.close()
+        self.connection = None
 
     def is_connected(self):
         return self.connection is not None and self.connection.is_open

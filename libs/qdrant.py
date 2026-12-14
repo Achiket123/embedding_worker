@@ -35,6 +35,7 @@ class QdrantInitializer:
     def disconnect(self):
         if self._client:
             self._client.close()
+            self._client = None
 
     @property
     def client(self):
@@ -57,12 +58,16 @@ class QdrantInitializer:
             COLLECTION_NAME=QDRANT_COLLECTION,
         )
 
-    def ensure_collection(self, vector_size: int, distance: Distance = Distance.COSINE):
+    def _require_client(self) -> QdrantClient:
         if self.client is None:
             raise RuntimeError("Qdrant client is not connected")
-        if not self.client.collection_exists(self.COLLECTION_NAME):
+        return self.client
+
+    def ensure_collection(self, vector_size: int, distance: Distance = Distance.COSINE):
+        client = self._require_client()
+        if not client.collection_exists(self.COLLECTION_NAME):
             logger.info("Creating Qdrant collection=%s vector_size=%s distance=%s", self.COLLECTION_NAME, vector_size, distance)
-            self.client.create_collection(
+            client.create_collection(
                 collection_name=self.COLLECTION_NAME,
                 vectors_config=VectorParams(size=vector_size, distance=distance),
             )
@@ -75,14 +80,14 @@ class QdrantInitializer:
             logger.info("No embeddings to upsert")
             return
 
-        self.client.upsert(
+        self._require_client().upsert(
             collection_name=self.COLLECTION_NAME,
             points=[embedding.to_point() for embedding in embeddings],
         )
         logger.info("Upserted %s embeddings to Qdrant", len(embeddings))
 
     def update_payload_only(self, embedding_id: int, payload: dict):
-        self.client.set_payload(
+        self._require_client().set_payload(
             collection_name=self.COLLECTION_NAME,
             payload=payload,
             points=[embedding_id],
@@ -92,7 +97,7 @@ class QdrantInitializer:
         if not ids:
             return
 
-        self.client.delete(
+        self._require_client().delete(
             collection_name=self.COLLECTION_NAME,
             points_selector=PointIdsList(points=ids),
         )

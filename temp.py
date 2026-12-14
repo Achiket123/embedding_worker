@@ -1,5 +1,4 @@
 import json
-from operator import truediv
 import os
 from pika import BasicProperties
 from libs.rabbit_mq_instance import RabbitMQInstance
@@ -24,8 +23,6 @@ def _build_job_payload() -> dict:
 
 
 def main() -> None:
-
-
     load_env()
     rabbitmq = RabbitMQInstance.from_env()
     if rabbitmq is None:

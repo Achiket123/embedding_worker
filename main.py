@@ -6,7 +6,6 @@ from data.datasource.job_datasource import JobDatasourceImpl
 from data.repo.emb_repo_impl import EmbeddingRepositoryImpl
 from data.repo.job_repo_impl import JobRepoImpl
 from data.service import FastEmbedEmbeddingService
-# from data.service import SentenceTransformerEmbeddingService
 from domain.usecase.emb_usecase import DeleteEmbeddingUsecase
 from domain.usecase.emb_usecase import GenerateEmbeddingUsecase
 from domain.usecase.emb_usecase import UpdateEmbeddingUsecase
@@ -35,7 +34,7 @@ def main():
         logger.error("Failed to connect to RabbitMQ from environment")
         return
 
-    database  = DatabaseInitializer.from_env()
+    database = DatabaseInitializer.from_env()
     if database is None:
         logger.error("Failed to connect to Database from environment")
         return
@@ -46,32 +45,36 @@ def main():
         return
 
     vector_db.connect()
-    database.connect()
-    database.ensure_embeddings_table()
-    logger.info("Connected to Qdrant and Database")
+    try:
+        database.connect()
+        database.ensure_embeddings_table()
+        logger.info("Connected to Qdrant and Database")
 
-    sentence_transformer_embedding_service = FastEmbedEmbeddingService(model_name="sentence-transformers/all-MiniLM-L6-v2")
+        sentence_transformer_embedding_service = FastEmbedEmbeddingService(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
-    vector_db.ensure_collection(
-        vector_size=sentence_transformer_embedding_service.get_vector_size()
-    )
-
-    embedding_repo_datasource = EmbeddingDatasourceImpl(database=database, vector_db=vector_db)
-    embedding_repo = EmbeddingRepositoryImpl(embedding_repo_datasource)
-
-    delete_embedding_usecase = DeleteEmbeddingUsecase(embedding_repo)
-    generate_embedding_usecase = GenerateEmbeddingUsecase(embedding_repo, sentence_transformer_embedding_service)
-    update_embedding_usecase = UpdateEmbeddingUsecase(embedding_repo, sentence_transformer_embedding_service)
-    with rabbitmq:
-        job_datasource_impl = JobDatasourceImpl(
-            rabbitmq,
-            delete_embedding_usecase,
-            generate_embedding_usecase,
-            update_embedding_usecase,
+        vector_db.ensure_collection(
+            vector_size=sentence_transformer_embedding_service.get_vector_size()
         )
-        job_repo = JobRepoImpl(job_datasource_impl)
-        logger.info("Beginning job consumption on queue=job_queue")
-        job_repo.consume("job_queue")
+
+        embedding_repo_datasource = EmbeddingDatasourceImpl(database=database, vector_db=vector_db)
+        embedding_repo = EmbeddingRepositoryImpl(embedding_repo_datasource)
+
+        delete_embedding_usecase = DeleteEmbeddingUsecase(embedding_repo)
+        generate_embedding_usecase = GenerateEmbeddingUsecase(embedding_repo, sentence_transformer_embedding_service)
+        update_embedding_usecase = UpdateEmbeddingUsecase(embedding_repo, sentence_transformer_embedding_service)
+        with rabbitmq:
+            job_datasource_impl = JobDatasourceImpl(
+                rabbitmq,
+                delete_embedding_usecase,
+                generate_embedding_usecase,
+                update_embedding_usecase,
+            )
+            job_repo = JobRepoImpl(job_datasource_impl)
+            logger.info("Beginning job consumption on queue=job_queue")
+            job_repo.consume("job_queue")
+    finally:
+        database.disconnect()
+        vector_db.disconnect()
 
 
 if __name__ == "__main__":
